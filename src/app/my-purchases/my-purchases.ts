@@ -32,7 +32,12 @@ export class MyPurchases {
   constructor() {
     effect(() => {
       const user = this.authService.currentFirebaseUser();
-      this.loadPurchases(Boolean(user));
+      if (!user) {
+        this.purchases.set([]);
+        this.loading.set(false);
+        return;
+      }
+      this.loadPurchases();
     });
   }
 
@@ -40,20 +45,14 @@ export class MyPurchases {
     this.activeTab.set(tab);
   }
 
-  private async loadPurchases(isAuthenticated: boolean): Promise<void> {
+  private async loadPurchases(): Promise<void> {
     this.loading.set(true);
-
-    if (!isAuthenticated) {
-      this.purchases.set(this.getPreviewPurchases());
-      this.loading.set(false);
-      return;
-    }
-
     try {
       const items = await this.purchaseService.getMyPurchases();
       this.purchases.set(items);
-    } catch {
-      this.purchases.set(this.getPreviewPurchases());
+    } catch (err) {
+      console.error('Failed to load purchases:', err);
+      this.purchases.set([]);
     } finally {
       this.loading.set(false);
     }
@@ -75,70 +74,5 @@ export class MyPurchases {
     if (typeof value.toDate === 'function') return value.toDate();
     if (value instanceof Date) return value;
     return new Date(value);
-  }
-
-  private getPreviewPurchases(): Purchase[] {
-    return [
-      {
-        id: 'purchase-1',
-        listingId: 'listing-1',
-        listingTitle: 'Fujifilm X-T30 II',
-        listingPhoto: '/images/chair.png',
-        price: 650,
-        buyerId: 'preview-buyer',
-        buyerName: 'You',
-        sellerId: 'seller-1',
-        sellerName: 'Daniel Foster',
-        status: 'Complete',
-        hasReviewed: false,
-        createdAt: new Date('2026-11-12'),
-        completedAt: new Date('2026-11-12'),
-      },
-      {
-        id: 'purchase-2',
-        listingId: 'listing-2',
-        listingTitle: 'Mid-century lounge chair',
-        listingPhoto: '/images/chair.png',
-        price: 180,
-        buyerId: 'preview-buyer',
-        buyerName: 'You',
-        sellerId: 'seller-1',
-        sellerName: 'Daniel Foster',
-        status: 'Pending',
-        hasReviewed: false,
-        createdAt: new Date('2026-11-14'),
-        completedAt: null,
-      },
-      {
-        id: 'purchase-3',
-        listingId: 'listing-3',
-        listingTitle: 'Mushroom table lamp',
-        listingPhoto: '/images/chair.png',
-        price: 45,
-        buyerId: 'preview-buyer',
-        buyerName: 'You',
-        sellerId: 'seller-1',
-        sellerName: 'Daniel Foster',
-        status: 'Rejected',
-        hasReviewed: false,
-        createdAt: new Date('2026-11-12'),
-        completedAt: null,
-      },
-      {
-        id: 'purchase-4',
-        listingId: 'listing-4',
-        listingTitle: 'Fujifilm X-T30 II',
-        listingPhoto: '/images/chair.png',
-        price: 650,
-        buyerId: 'preview-buyer',
-        buyerName: 'You',
-        sellerId: 'seller-1',
-        sellerName: 'Daniel Foster',
-        status: 'Complete',
-        hasReviewed: true,
-        createdAt: new Date('2026-11-12'),
-        completedAt: new Date('2026-11-12'),
-      },
-    ];
   }
 }

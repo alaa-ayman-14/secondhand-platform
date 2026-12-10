@@ -38,7 +38,6 @@ export class Dashboard implements OnDestroy {
 
   selectedPeriod = signal<DashboardPeriod>('30d');
   loading = signal<boolean>(true);
-  usingPreviewData = signal<boolean>(false);
 
   stats = signal<SellerDashboardStats>({
     activeListings: 0,
@@ -60,10 +59,16 @@ export class Dashboard implements OnDestroy {
 
   constructor() {
     effect(() => {
-      // Re-runs automatically when Firebase Auth restores session or period changes
       const user = this.authService.currentFirebaseUser();
       const period = this.selectedPeriod();
-      this.loadDashboard(Boolean(user), period);
+
+      if (!user) {
+        this.loading.set(false);
+        setTimeout(() => this.renderCharts(), 0);
+        return;
+      }
+
+      this.loadDashboard(period);
     });
   }
 
@@ -71,24 +76,14 @@ export class Dashboard implements OnDestroy {
     this.selectedPeriod.set(period);
   }
 
-  private async loadDashboard(isAuthenticated: boolean, period: DashboardPeriod): Promise<void> {
+  private async loadDashboard(period: DashboardPeriod): Promise<void> {
     this.loading.set(true);
-
-    if (!isAuthenticated) {
-      this.usingPreviewData.set(true);
-      this.stats.set(this.getPreviewStats(period));
-      this.loading.set(false);
-      setTimeout(() => this.renderCharts(), 0);
-      return;
-    }
 
     try {
       const data = await this.analyticsService.getSellerDashboardStats(period);
-      this.usingPreviewData.set(false);
       this.stats.set(data);
-    } catch {
-      this.usingPreviewData.set(true);
-      this.stats.set(this.getPreviewStats(period));
+    } catch (err) {
+      console.error('Failed to load seller dashboard stats:', err);
     } finally {
       this.loading.set(false);
       setTimeout(() => this.renderCharts(), 0);
@@ -196,81 +191,6 @@ export class Dashboard implements OnDestroy {
         },
       },
     });
-  }
-
-  private getPreviewStats(period: DashboardPeriod): SellerDashboardStats {
-    const multiplier = period === '7d' ? 0.35 : period === 'all' ? 1.8 : 1;
-    const itemsSold = Math.max(1, Math.round(6 * multiplier));
-
-    return {
-      activeListings: 4,
-      itemsSold,
-      totalViews: Math.round(2486 * multiplier),
-      totalSaves: Math.round(86 * multiplier),
-      statusBreakdown: {
-        soldCount: 6,
-        availableCount: 4,
-        soldPercent: 65,
-        availablePercent: 35,
-      },
-      weeklySalesChart: {
-        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-        values: period === '7d' ? [0, 0, 0, 3] : [8, 3, 12, 5],
-      },
-      topListings: [
-        {
-          id: 'preview-1',
-          sellerId: 'preview',
-          sellerName: 'You',
-          sellerAvatar: '/images/profile.png',
-          title: 'Sony WH-1000XM5',
-          description: 'Noise cancelling wireless headphones',
-          price: 190,
-          category: 'Electronics',
-          condition: 'Like new',
-          location: 'North Beach',
-          photoUrl: '/images/chair.png',
-          status: 'Sold',
-          views: 208,
-          saves: 19,
-          createdAt: new Date(),
-        },
-        {
-          id: 'preview-2',
-          sellerId: 'preview',
-          sellerName: 'You',
-          sellerAvatar: '/images/profile.png',
-          title: 'Mid-century lounge chair',
-          description: 'Solid walnut frame lounge chair',
-          price: 180,
-          category: 'Furniture',
-          condition: 'Like new',
-          location: 'Mission District',
-          photoUrl: '/images/chair.png',
-          status: 'Available',
-          views: 124,
-          saves: 12,
-          createdAt: new Date(),
-        },
-        {
-          id: 'preview-3',
-          sellerId: 'preview',
-          sellerName: 'You',
-          sellerAvatar: '/images/profile.png',
-          title: 'Mushroom table lamp',
-          description: 'Warm ambient glass lamp',
-          price: 45,
-          category: 'Furniture',
-          condition: 'Like new',
-          location: 'Sunset District',
-          photoUrl: '/images/chair.png',
-          status: 'Available',
-          views: 86,
-          saves: 8,
-          createdAt: new Date(),
-        },
-      ],
-    };
   }
 
   ngOnDestroy(): void {

@@ -22,7 +22,6 @@ export class MyListings {
   listings = signal<Listing[]>([]);
   loading = signal<boolean>(true);
   deletingId = signal<string | null>(null);
-  private isLiveSession = false;
 
   filteredListings = computed(() => {
     const tab = this.activeTab();
@@ -34,7 +33,12 @@ export class MyListings {
   constructor() {
     effect(() => {
       const user = this.authService.currentFirebaseUser();
-      this.loadListings(user?.uid ?? null);
+      if (!user) {
+        this.listings.set([]);
+        this.loading.set(false);
+        return;
+      }
+      this.loadListings(user.uid);
     });
   }
 
@@ -42,23 +46,14 @@ export class MyListings {
     this.activeTab.set(tab);
   }
 
-  private async loadListings(sellerId: string | null): Promise<void> {
+  private async loadListings(sellerId: string): Promise<void> {
     this.loading.set(true);
-
-    if (!sellerId) {
-      this.isLiveSession = false;
-      this.listings.set(this.getPreviewListings());
-      this.loading.set(false);
-      return;
-    }
-
     try {
-      this.isLiveSession = true;
       const items = await this.listingService.getListingsBySeller(sellerId);
       this.listings.set(items);
-    } catch {
-      this.isLiveSession = false;
-      this.listings.set(this.getPreviewListings());
+    } catch (err) {
+      console.error('Failed to load seller listings:', err);
+      this.listings.set([]);
     } finally {
       this.loading.set(false);
     }
@@ -82,10 +77,10 @@ export class MyListings {
 
     this.deletingId.set(item.id);
     try {
-      if (this.isLiveSession) {
-        await this.listingService.deleteListing(item.id);
-      }
+      await this.listingService.deleteListing(item.id);
       this.listings.update((current) => current.filter((l) => l.id !== item.id));
+    } catch (err) {
+      console.error('Failed to delete listing:', err);
     } finally {
       this.deletingId.set(null);
     }
@@ -96,62 +91,5 @@ export class MyListings {
     if (typeof value.toDate === 'function') return value.toDate();
     if (value instanceof Date) return value;
     return new Date(value);
-  }
-
-  private getPreviewListings(): Listing[] {
-    return [
-      {
-        id: 'preview-1',
-        sellerId: 'preview',
-        sellerName: 'You',
-        sellerAvatar: '/images/profile.png',
-        title: 'Mid-century lounge chair',
-        description: 'Solid walnut arms and olive upholstery.',
-        price: 180,
-        category: 'Furniture',
-        condition: 'Like new',
-        location: 'Mission District',
-        photoUrl: '/images/chair.png',
-        status: 'Available',
-        views: 124,
-        saves: 12,
-        createdAt: new Date('2026-11-10'),
-      },
-      {
-        id: 'preview-2',
-        sellerId: 'preview',
-        sellerName: 'You',
-        sellerAvatar: '/images/profile.png',
-        title: 'Mushroom table lamp',
-        description: 'Warm ribbed glass ambient lamp.',
-        price: 45,
-        category: 'Furniture',
-        condition: 'Like new',
-        location: 'Sunset District',
-        photoUrl: '/images/chair.png',
-        status: 'Available',
-        views: 86,
-        saves: 8,
-        createdAt: new Date('2026-11-12'),
-      },
-      {
-        id: 'preview-3',
-        sellerId: 'preview',
-        sellerName: 'You',
-        sellerAvatar: '/images/profile.png',
-        title: 'Sony WH-1000XM5',
-        description: 'Silver wireless noise-cancelling headphones.',
-        price: 190,
-        category: 'Electronics',
-        condition: 'Like new',
-        location: 'North Beach',
-        photoUrl: '/images/chair.png',
-        status: 'Sold',
-        views: 208,
-        saves: 19,
-        createdAt: new Date('2026-11-01'),
-        soldAt: new Date('2026-11-15'),
-      },
-    ];
   }
 }
