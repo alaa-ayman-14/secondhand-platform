@@ -16,7 +16,7 @@ import {
   AuthService,
   DashboardPeriod,
   SellerDashboardStats,
-} from '../services';
+} from '../core/services';
 
 Chart.register(...registerables);
 
