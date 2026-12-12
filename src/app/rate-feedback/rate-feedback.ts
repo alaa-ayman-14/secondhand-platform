@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -6,15 +8,37 @@ import {
   Validators
 } from '@angular/forms';
 
+import { AccountLayout } from '../shared/account-layout/account-layout';
+
+import { auth } from '../core/config/firebase.config';
+import { AuthService } from '../core/services/auth.service';
+import { PurchaseService } from '../core/services/purchase.service';
+import { ReviewService } from '../core/services/review.service';
+
 @Component({
   selector: 'app-rate-feedback',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, AccountLayout],
   templateUrl: './rate-feedback.html',
   styleUrl: './rate-feedback.scss',
 })
-export class RateFeedback {
+export class RateFeedback implements OnInit {
 
-  sellerName = 'Daniel';
+  sellerName = '';
+  purchaseId = '';
+
+  errorMessage = '';
+  isLoading = false;
+  isInitializing = true;
+  canReview = false;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private authService: AuthService,
+    private purchaseService: PurchaseService,
+    private reviewService: ReviewService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   reviewForm = new FormGroup({
 
@@ -30,12 +54,113 @@ export class RateFeedback {
 
   });
 
-  onSubmitReview() {
-    if (this.reviewForm.valid) {
-      console.log('Form is valid');
-    } else {
-      this.reviewForm.markAllAsTouched();
+  async ngOnInit() {
+
+    try {
+
+      await auth.authStateReady();
+
+      if (!this.authService.getCurrentUserId()) {
+        this.errorMessage = 'Please log in first.';
+        return;
+      }
+
+      this.purchaseId =
+        this.route.snapshot.queryParamMap.get('purchaseId') || '';
+
+      if (!this.purchaseId) {
+        this.errorMessage = 'No purchase selected.';
+        return;
+      }
+
+      const purchases =
+        await this.purchaseService.getMyPurchases();
+
+      const purchase = purchases.find(
+        item => item.id === this.purchaseId
+      );
+
+      if (!purchase) {
+        this.errorMessage = 'Purchase not found.';
+        return;
+      }
+
+      this.sellerName = purchase.sellerName;
+
+      if (purchase.status !== 'Complete') {
+        this.errorMessage =
+          'You can only review completed purchases.';
+        return;
+      }
+
+      if (purchase.hasReviewed) {
+        this.errorMessage =
+          'You have already reviewed this purchase.';
+        return;
+      }
+
+      this.canReview = true;
+
+    } catch (error) {
+
+      this.errorMessage = 'Unable to load purchase details.';
+
+    } finally {
+
+      this.isInitializing = false;
+      this.cdr.markForCheck();
+
     }
+
+  }
+
+  async onSubmitReview() {
+
+    if (this.isLoading || this.isInitializing || !this.canReview) {
+      return;
+    }
+
+    if (this.reviewForm.invalid) {
+      this.reviewForm.markAllAsTouched();
+      return;
+    }
+
+    this.errorMessage = '';
+    this.isLoading = true;
+
+    const rating = this.reviewForm.controls.rating.value!;
+    const feedback = this.reviewForm.controls.feedback.value!.trim();
+
+    if (!feedback) {
+      this.errorMessage = 'Feedback is required.';
+      this.isLoading = false;
+      return;
+    }
+
+    try {
+
+      await this.reviewService.submitReview(
+        this.purchaseId,
+        rating,
+        feedback
+      );
+
+      this.canReview = false;
+
+      await this.router.navigate(['/my-purchases']);
+
+    } catch (error) {
+
+      this.errorMessage =
+        'Unable to confirm the review. Check My Purchases before trying again.';
+
+    } finally {
+
+      this.isLoading = false;
+      this.cdr.markForCheck();
+
+    }
+
   }
 
 }

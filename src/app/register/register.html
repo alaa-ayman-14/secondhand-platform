@@ -94,7 +94,21 @@
         }
       }
 
-      <button type="submit">Sign up →</button>
+      @if (errorMessage) {
+        <p style="color: red; font-size: 13px; margin-top: 15px;">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button type="submit" [disabled]="isLoading">
+
+        @if (isLoading) {
+          Creating account...
+        } @else {
+          Sign up →
+        }
+
+      </button>
 
     </form>
   </div>
