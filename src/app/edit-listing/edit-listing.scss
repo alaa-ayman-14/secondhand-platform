@@ -1,7 +1,8 @@
 .edit-listing-container {
   max-width: 1292px;
+  width: 100%;
   margin: auto;
-  padding: 32px 30px;
+  padding: 0;
   box-sizing: border-box;
   background-color: #f9f9f5;
 }
@@ -9,7 +10,7 @@
 .info-banner {
   background-color: #eaf0e6;
   border-radius: 20px;
-  padding: 40px 12.7%;
+  padding: 40px 8%;
   display: flex;
   justify-content: space-between;
   gap: 30px;
@@ -47,7 +48,7 @@
 .listing-card {
   background-color: white;
   border-radius: 20px;
-  padding: 48px 40px 32px;
+  padding: 40px 32px 32px;
 }
 
 form {
@@ -114,6 +115,10 @@ form {
   font-size: 14px;
 }
 
+.form-group input[hidden] {
+  display: none;
+}
+
 .form-row {
   display: flex;
   gap: 24px;
@@ -176,10 +181,7 @@ form {
   cursor: pointer;
 }
 
-@media (max-width: 700px) {
-  .edit-listing-container {
-    padding: 20px;
-  }
+@media (max-width: 900px) {
 
   .info-banner {
     flex-direction: column;
@@ -199,4 +201,5 @@ form {
   .price-location-row .form-group:first-child {
     width: 100%;
   }
+
 }

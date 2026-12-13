@@ -1,8 +1,9 @@
 .edit-profile-container {
   background-color: #f9f9f5;
-  padding: 40px 30px;
+  padding: 0;
   box-sizing: border-box;
   max-width: 1052px;
+  width: 100%;
   margin: auto;
 }
 
@@ -13,13 +14,13 @@
   cursor: pointer;
   display: inline-block;
   margin-left: 12px;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
 .profile-card {
   background-color: white;
   border-radius: 16px;
-  padding: 40px;
+  padding: 32px;
   box-sizing: border-box;
 }
 
@@ -89,15 +90,28 @@ form {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  margin-top: 48px;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .profile-card {
+    padding: 20px;
+  }
+
+  .form-group {
+    margin: 0 0 20px;
+  }
+
+  .profile-picture {
+    margin-bottom: 24px;
+  }
+
+  .edit-button {
+    margin-top: 20px;
+  }
 }
 
 @media (max-height: 800px) {
-  .edit-profile-container {
-    padding-top: 20px;
-    padding-bottom: 20px;
-  }
-
   .profile-card {
     padding: 25px;
   }
