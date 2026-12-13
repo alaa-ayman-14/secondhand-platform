@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 
   h1 {
     margin: 0;
@@ -46,7 +47,7 @@
 .state-card {
   background-color: #ffffff;
   border-radius: 16px;
-  padding: 44px;
+  padding: 44px 24px;
   text-align: center;
   color: #77827d;
   font-size: 14px;
@@ -59,6 +60,7 @@
 }
 
 .purchase-card {
+  min-width: 0;
   background-color: #ffffff;
   border-radius: 16px;
   padding: 20px 24px;
@@ -79,6 +81,7 @@
 
 .purchase-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -89,6 +92,7 @@
     font-size: 15.5px;
     font-weight: 600;
     color: #202c29;
+    word-break: break-word;
   }
 }
 
@@ -149,6 +153,7 @@
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 
@@ -158,14 +163,28 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .purchase-card {
+    padding: 16px;
     flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .item-thumb {
+    width: 76px;
+    height: 76px;
+  }
+
+  .purchase-info {
+    flex: 1 1 160px;
   }
 
   .purchase-right {
     width: 100%;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #f4f5f0;
   }
 }
