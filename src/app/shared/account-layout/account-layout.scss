@@ -7,13 +7,14 @@
 }
 
 .topbar {
-  height: 76px;
+  min-height: 76px;
   background-color: #ffffff;
   border-bottom: 1px solid #efefea;
-  padding: 0 36px;
+  padding: 10px 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -22,7 +23,9 @@
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
+  min-width: 0;
+  flex: 1;
 }
 
 .brand {
@@ -31,6 +34,7 @@
   font-weight: 700;
   text-decoration: none;
   letter-spacing: -0.02em;
+  flex-shrink: 0;
 }
 
 .discover-link {
@@ -38,6 +42,7 @@
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .search-box {
@@ -48,7 +53,9 @@
   border-radius: 999px;
   padding: 0 16px;
   height: 40px;
-  width: 340px;
+  width: 100%;
+  max-width: 340px;
+  min-width: 140px;
 
   svg {
     width: 16px;
@@ -62,6 +69,7 @@
     background: transparent;
     outline: none;
     width: 100%;
+    min-width: 0;
     font-family: inherit;
     font-size: 13px;
     color: #202c29;
@@ -75,7 +83,8 @@
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -102,12 +111,16 @@
   background-color: #225c4b;
 }
 
-.avatar-link img {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
+.avatar-link {
+  flex-shrink: 0;
+
+  img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
 }
 
 .sell-btn {
@@ -116,8 +129,9 @@
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  padding: 10px 20px;
+  padding: 10px 18px;
   border-radius: 999px;
+  white-space: nowrap;
   transition: opacity 0.15s ease;
 
   &:hover {
@@ -128,6 +142,7 @@
 .shell-body {
   flex: 1;
   display: flex;
+  min-width: 0;
 }
 
 .sidebar {
@@ -153,6 +168,7 @@
     color: #5b6661;
     font-size: 13.5px;
     font-weight: 500;
+    white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     svg {
@@ -174,6 +190,7 @@
 
     &.with-badge {
       justify-content: space-between;
+      gap: 10px;
 
       .nav-label {
         display: flex;
@@ -192,8 +209,20 @@
 
 .main-content {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   padding: 32px 48px;
   max-width: 1160px;
+}
+
+@media (max-width: 1024px) {
+  .topbar {
+    padding: 10px 24px;
+  }
+
+  .main-content {
+    padding: 28px;
+  }
 }
 
 @media (max-width: 900px) {
@@ -202,10 +231,68 @@
   }
 
   .sidebar {
-    width: 180px;
+    width: 190px;
   }
 
   .main-content {
     padding: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .shell-body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #efefea;
+    padding: 10px 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+
+    a {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+  }
+
+  .main-content {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .topbar-left {
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 22px;
+  }
+
+  .discover-link {
+    display: none;
+  }
+
+  .topbar-right {
+    gap: 10px;
+  }
+
+  .sell-btn {
+    padding: 8px 14px;
+    font-size: 12px;
   }
 }
