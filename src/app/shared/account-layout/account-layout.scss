@@ -10,20 +10,29 @@
   min-height: 76px;
   background-color: #ffffff;
   border-bottom: 1px solid #efefea;
-  padding: 10px 36px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   position: sticky;
   top: 0;
   z-index: 20;
 }
 
+.topbar-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 10px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   min-width: 0;
   flex: 1;
 }
@@ -38,11 +47,18 @@
 }
 
 .discover-link {
-  color: #225c4b;
+  color: #5b6661;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   flex-shrink: 0;
+  transition: color 0.15s ease;
+
+  &:hover,
+  &.active-link {
+    color: #225c4b;
+    font-weight: 600;
+  }
 }
 
 .search-box {
@@ -51,15 +67,15 @@
   gap: 10px;
   background-color: #f4f5f0;
   border-radius: 999px;
-  padding: 0 16px;
-  height: 40px;
+  padding: 0 18px;
+  height: 44px;
   width: 100%;
-  max-width: 340px;
-  min-width: 140px;
+  max-width: 520px;
+  min-width: 180px;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     color: #77827d;
     flex-shrink: 0;
   }
@@ -71,7 +87,7 @@
     width: 100%;
     min-width: 0;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     color: #202c29;
 
     &::placeholder {
@@ -83,17 +99,26 @@
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
   flex-shrink: 0;
 }
 
 .icon-btn {
   position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #202c29;
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: #f4f5f0;
+    color: #225c4b;
+  }
 
   svg {
     width: 20px;
@@ -103,8 +128,8 @@
 
 .bell-dot {
   position: absolute;
-  top: 0;
-  right: 1px;
+  top: 6px;
+  right: 6px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -115,8 +140,8 @@
   flex-shrink: 0;
 
   img {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
@@ -129,7 +154,7 @@
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  padding: 10px 18px;
+  padding: 11px 22px;
   border-radius: 999px;
   white-space: nowrap;
   transition: opacity 0.15s ease;
@@ -213,15 +238,23 @@
   width: 100%;
   padding: 32px 48px;
   max-width: 1160px;
+
+  &.full-width {
+    box-sizing: border-box;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 36px 48px;
+  }
 }
 
 @media (max-width: 1024px) {
-  .topbar {
+  .topbar-inner {
     padding: 10px 24px;
   }
 
-  .main-content {
-    padding: 28px;
+  .main-content,
+  .main-content.full-width {
+    padding: 28px 24px;
   }
 }
 
@@ -264,13 +297,14 @@
     }
   }
 
-  .main-content {
-    padding: 20px 16px;
+  .main-content,
+  .main-content.full-width {
+    padding: 20px 16px 36px;
   }
 }
 
 @media (max-width: 540px) {
-  .topbar {
+  .topbar-inner {
     padding: 10px 14px;
     gap: 10px;
   }

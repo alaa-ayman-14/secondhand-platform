@@ -1,4 +1,5 @@
 import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -14,7 +15,7 @@ import { AccountLayout } from '../shared/account-layout/account-layout';
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [ReactiveFormsModule,AccountLayout],
+  imports: [ReactiveFormsModule, AccountLayout, RouterLink],
   templateUrl: './edit-profile.html',
   styleUrl: './edit-profile.scss',
 })
