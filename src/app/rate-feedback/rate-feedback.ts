@@ -31,6 +31,9 @@ export class RateFeedback implements OnInit {
   isInitializing = true;
   canReview = false;
 
+  stars = [1, 2, 3, 4, 5];
+  hoveredRating = 0;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -53,6 +56,25 @@ export class RateFeedback implements OnInit {
     ])
 
   });
+
+  setRating(value: number) {
+    if (!this.canReview || this.isLoading || this.isInitializing) {
+      return;
+    }
+    this.reviewForm.controls.rating.setValue(value);
+    this.reviewForm.controls.rating.markAsTouched();
+  }
+
+  setHoveredRating(value: number) {
+    if (!this.canReview || this.isLoading || this.isInitializing) {
+      return;
+    }
+    this.hoveredRating = value;
+  }
+
+  clearHoveredRating() {
+    this.hoveredRating = 0;
+  }
 
   async ngOnInit() {
 
