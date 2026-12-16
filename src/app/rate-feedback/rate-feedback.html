@@ -62,19 +62,23 @@
           How was your experience?
         </p>
 
-        <div class="rating">
+        <div class="rating" (mouseleave)="clearHoveredRating()">
 
-          <select formControlName="rating">
+          @for (star of stars; track star) {
 
-            <option [ngValue]="5">5</option>
-            <option [ngValue]="4">4</option>
-            <option [ngValue]="3">3</option>
-            <option [ngValue]="2">2</option>
-            <option [ngValue]="1">1</option>
+            <button
+              type="button"
+              class="star-btn"
+              [class.filled]="star <= (hoveredRating || reviewForm.controls.rating.value || 0)"
+              [disabled]="isLoading || isInitializing || !canReview"
+              (mouseenter)="setHoveredRating(star)"
+              (click)="setRating(star)"
+              [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+            >
+              ★
+            </button>
 
-          </select>
-
-          <span class="star">★</span>
+          }
 
         </div>
 

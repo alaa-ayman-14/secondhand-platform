@@ -19,6 +19,7 @@ export class Login {
 
   errorMessage = '';
   isLoading = false;
+  showPassword = false;
 
   constructor(
     private authService: AuthService,
@@ -38,6 +39,10 @@ export class Login {
 
     rememberMe: new FormControl(true)
   });
+
+  togglePassword() {
+    this.showPassword = !this.showPassword;
+  }
 
   async onLogin() {
 

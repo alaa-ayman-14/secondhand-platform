@@ -84,7 +84,8 @@ export class EditListing implements OnInit {
 
     price: new FormControl<number | null>(null, [
       Validators.required,
-      Validators.min(0.01)
+      Validators.min(1),
+      Validators.pattern('^[0-9]+$')
     ]),
 
     location: new FormControl('', [
@@ -242,10 +243,10 @@ export class EditListing implements OnInit {
 
     if (
       values.price === null ||
-      !Number.isFinite(values.price) ||
-      values.price < 0.01
+      !Number.isInteger(values.price) ||
+      values.price < 1
     ) {
-      this.errorMessage = 'Please enter a valid price.';
+      this.errorMessage = 'Please enter a valid whole number price.';
       return;
     }
 
